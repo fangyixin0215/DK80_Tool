@@ -1,0 +1,10 @@
+# 构建产物
+build/
+app/build/
+.gradle/
+local.properties
+*.iml
+.idea/
+# 系统垃圾
+.DS_Store
+Thumbs.db

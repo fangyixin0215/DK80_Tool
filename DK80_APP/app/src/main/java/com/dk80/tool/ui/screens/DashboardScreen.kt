@@ -87,6 +87,10 @@ fun DashboardScreen(ble: BleManager) {
             val timingMins = intArrayOf(30, 60, 120, 180, 240)
             val modeDetail = when {
                 status.mode == 1 && status.modeGroup in 1..5 -> "${timingMins[status.modeGroup - 1]}分钟档"
+                /* 循环：固件 >=2026-11-17 快照带开/关阶段位，显示"循环 · x档 · 开/关"，
+                 * 与已运行/剩余时间对应（当前段是开还是关一目了然） */
+                status.mode == 2 && status.modeGroup in 1..4 && status.loopPhase >= 0 ->
+                    "${status.modeGroup}档 · ${if (status.loopPhase == 1) "开" else "关"}"
                 status.mode == 3 && status.modeGroup in 1..6 -> "第${status.modeGroup}组"
                 status.modeGroup > 0 -> "${status.modeGroup}档"
                 else -> ""
@@ -109,7 +113,9 @@ fun DashboardScreen(ble: BleManager) {
                 accent = status.working
             )
             Divider()
-            StatusRow("风速档位", "${status.fanSpeed} 档", icon = Icons.Outlined.WindPower)
+            /* 风速档位：fanSpeed=0 为关，非 0 为开并显示当前档，与面板保持一致 */
+            val fanText = if (status.fanSpeed > 0) "开 · ${status.fanSpeed} 档" else "关"
+            StatusRow("风速档位", fanText, icon = Icons.Outlined.WindPower, accent = status.fanSpeed > 0)
             Divider()
             StatusRow("等离子杀菌", if (status.uvOn) "开启" else "关闭", accent = status.uvOn)
             Divider()

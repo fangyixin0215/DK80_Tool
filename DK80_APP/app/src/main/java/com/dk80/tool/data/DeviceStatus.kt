@@ -11,6 +11,7 @@ package com.dk80.tool.data
  *  [15] bit0=SIM 卡已插入
  *  [16] 模式 0待机/1定时/2循环/3预约   [17] 档位/组号
  *  [18] 工作中(0/1)   [19..20] 已运行秒(u16)   [21..22] 剩余秒(u16)
+ *  [23] bit7=字段有效(固件>=2026-11-17)，bit0=循环开(1)/关(0)阶段
  *
  * gas_raw：两气体模组原始值均为 0.01ppm 单位（×100 的整数）
  * csq：AT+CSQ rssi，dBm = -113 + 2*rssi；-1=未知/不可测
@@ -31,7 +32,9 @@ data class DeviceStatus(
     val modeGroup: Int = 0,
     val working: Boolean = false,
     val runSec: Int = 0,
-    val remainSec: Int = 0
+    val remainSec: Int = 0,
+    /* 循环开/关阶段：1=开段 0=关段；-1=未知（旧固件 byte23 无有效位） */
+    val loopPhase: Int = -1
 ) {
     val gasInvalid: Boolean get() = gasRaw == 0xFFFF
 
@@ -61,7 +64,9 @@ data class DeviceStatus(
                 modeGroup = if (b.size >= 23) b[17].toInt() and 0xFF else 0,
                 working = b.size >= 23 && (b[18].toInt() and 0xFF) != 0,
                 runSec = if (b.size >= 23) u16(19) else 0,
-                remainSec = if (b.size >= 23) u16(21) else 0
+                remainSec = if (b.size >= 23) u16(21) else 0,
+                loopPhase = if (b.size >= 24 && (b[23].toInt() and 0x80) != 0)
+                    b[23].toInt() and 0x01 else -1
             )
         }
     }

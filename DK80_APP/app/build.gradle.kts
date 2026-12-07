@@ -11,8 +11,8 @@ android {
         applicationId = "com.dk80.tool"
         minSdk = 26
         targetSdk = 34
-        versionCode = 7
-        versionName = "1.0.6"
+        versionCode = 29
+        versionName = "1.0.29"
     }
 
     buildTypes {
@@ -39,7 +39,10 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.01.00")
+    /* BOM 必须与 material3 配套：旧 BOM(2024.01.00) 的 animation-core 1.5 缺少
+     * KeyframesSpecConfig.at() 新签名，新版 material3 的 CircularProgressIndicator
+     * 运行时调它直接 NoSuchMethodError 闪退（弹窗标题转圈动画触发的崩溃） */
+    val composeBom = platform("androidx.compose:compose-bom:2024.06.00")
     implementation(composeBom)
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.activity:activity-compose:1.8.2")
